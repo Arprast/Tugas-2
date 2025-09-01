@@ -11,10 +11,14 @@ $conn = new mysqli($host, $user, $pass, $db);
 if ($conn->connect_error) {
     die("Koneksi gagal: " . $conn->connect_error);
 }
-$sql = "SELECT id, nama, alias, lahir, jk, alamat 
-        FROM inforemaja 
-        ORDER BY id";
+
+$sql = "SELECT * FROM inforemaja ";
+
 $result = $conn->query($sql);
+while ($row = $result->fetch_assoc()) {
+    var_dump($row);
+}
+die();
 ?>
 
 <!DOCTYPE html>
