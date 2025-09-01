@@ -2,16 +2,19 @@
 session_start();
 
 // Jika ada data dari form, simpan ke session
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $data = [
-        'nama'   => $_POST['nm'],
-        'alias'  => $_POST['Als'],
-        'tgl'    => $_POST['tgl'],
-        'jk'     => $_POST['jk'],
-        'alamat' => $_POST['alm']
-    ];
-    $_SESSION['data'][] = $data;
+$host = "localhost";
+$user = "root";        // ganti dengan user MySQL kamu
+$pass = "";            // ganti dengan password MySQL kamu
+$db   = "bebas";
+
+$conn = new mysqli($host, $user, $pass, $db);
+if ($conn->connect_error) {
+    die("Koneksi gagal: " . $conn->connect_error);
 }
+$sql = "SELECT id, nama, alias, lahir, jk, alamat 
+        FROM inforemaja 
+        ORDER BY id";
+$result = $conn->query($sql);
 ?>
 
 <!DOCTYPE html>
@@ -31,45 +34,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <th>Nama</th>
                 <th>Alias</th>
                 <th>Tgl. Lahir</th>
-                <th>Status</th>
-                <th>Jenis Kelamin</th>
+                <th>jk</th>
                 <th>Alamat</th>
             </tr>
         </thead>
         <tbody>
-            <?php
-            if (!empty($_SESSION['data'])) {
-                $no = 1;
-                foreach ($_SESSION['data'] as $row) {
-                    
-                    // Hitung umur
-                    $lahir = new DateTime($row['tgl']);
-                    $sekarang = new DateTime();
-                    $umur = $sekarang->diff($lahir)->y; // umur dalam tahun
-
-                    // Tentukan status
-                    if ($umur <= 5) {
-                        $status = "Balita";
-                    } elseif ($umur <= 17) {
-                        $status = "Anak-anak";
-                    } else {
-                        $status = "Dewasa";
-                    }
-
+        <?php
+            if ($result->num_rows > 0) {
+                while ($row = $result->fetch_assoc()) {
                     echo "<tr>
-                        <td>".$no++."</td>
+                        <td>".$row['id']."</td>
                         <td>".$row['nama']."</td>
                         <td>".$row['alias']."</td>
-                        <td>".$row['tgl']."</td>
-                        <td>".$status." (".$umur." th)</td>
+                        <td>".$row['lahir']."</td>
                         <td>".$row['jk']."</td>
                         <td>".$row['alamat']."</td>
                     </tr>";
                 }
             } else {
-                echo "<tr><td colspan='7' class='text-center'>Belum ada data</td></tr>";
+                echo "<tr><td colspan='8' class='text-center'>Belum ada data</td></tr>";
             }
             ?>
+            
         </tbody>
     </table>
 </body>
